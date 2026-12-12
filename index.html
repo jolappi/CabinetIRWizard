@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101210">
+  <meta name="description" content="Mittaa kitarakaiutin puhelimella ja muodosta minimum-phase IR.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <style>.filename-field{background:linear-gradient(145deg,#1d211d,#151715);border:1px solid var(--line);border-radius:15px;padding:14px 16px;margin:0}.filename-field input{width:100%;background:#101310;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:13px;font:600 1rem ui-monospace}.filename-field input:focus{outline:2px solid var(--acid);outline-offset:1px}.filename-field small{justify-self:start;margin:0;color:var(--muted);font-size:.72rem}.export-option{display:flex;align-items:center;gap:12px;background:linear-gradient(145deg,#1d211d,#151715);border:1px solid var(--line);border-radius:15px;padding:16px;margin:0;color:var(--text)}.export-option input{width:22px;height:22px;accent-color:var(--acid)}.ios-guide{padding:19px;display:grid;grid-template-columns:auto 1fr;gap:14px}.ios-guide .phone{width:38px;height:58px;border:2px solid var(--acid);border-radius:9px;display:grid;place-items:end center;padding:5px;color:var(--acid)}.ios-guide h3{margin:2px 0 7px;font-size:1rem}.ios-guide p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.5}.ios-guide ol{grid-column:1/-1;margin:0;padding-left:22px;color:var(--muted);font-size:.84rem;line-height:1.6}.ios-guide strong{color:var(--text)}.lang-switch{margin-left:auto;display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:99px}.lang-switch button{border:0;background:transparent;border-radius:99px;padding:5px 7px;font-size:1.05rem;line-height:1}.lang-switch button.active{background:#343a34}.lang-switch+.status-pill{margin-left:0}@media(max-width:500px){.topbar h1{max-width:145px}.status-pill{display:none}}</style>
+  <title>Cabinet IR Wizard</title>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div><p class="eyebrow">MOBILE CAB CAPTURE</p><h1>Cabinet IR Wizard</h1></div>
+      <div class="lang-switch" role="group" aria-label="Language"><button id="langFi" type="button" title="Suomi" aria-label="Suomi">🇫🇮</button><button id="langEn" type="button" title="English" aria-label="English">🇬🇧</button></div>
+      <span id="statusPill" class="status-pill">Valmis</span>
+    </header>
+
+    <section class="hero card">
+      <div>
+        <p class="eyebrow accent">PROTOTYYPPI 01</p>
+        <h2>Mittaa kaiuttimen luonne.<br><em>Jätä huone pois.</em></h2>
+        <p class="lede">Toista pink noise Bluetoothin kautta, liikuta puhelinta hitaasti kartion yli ja vie tulos minimum-phase IR:nä.</p>
+      </div>
+      <div class="signal-orbit" aria-hidden="true"><i></i><i></i><i></i><b>IR</b></div>
+    </section>
+
+    <nav class="steps" aria-label="Työvaiheet">
+      <button class="step active" data-view="setup"><b>1</b><span>Aseta</span></button>
+      <button class="step" data-view="measure"><b>2</b><span>Mittaa</span></button>
+      <button class="step" data-view="export"><b>3</b><span>Vie IR</span></button>
+    </nav>
+
+    <section id="setup" class="view active">
+      <aside class="card ios-guide">
+        <span class="phone" aria-hidden="true">●</span>
+        <div><p class="eyebrow accent">IPHONE-OHJE</p><h3>Käytä kahta laitetta</h3><p>iOS katkaisee Bluetooth-äänen, kun Safari avaa mikrofonin.</p></div>
+        <ol><li><strong>Läppäri tai toinen puhelin:</strong> yhdistä GP-5 Audioon ja paina Toista pink noisea.</li><li><strong>iPhone:</strong> avaa sama sovellus, valmistele mittaus ja mittaa kaiutin.</li><li>Pidä kohina käynnissä koko mittauksen ajan ja pysäytä se lopuksi toistolaitteesta.</li></ol>
+      </aside>
+      <div class="card section-card">
+        <div class="section-title"><div><p class="eyebrow">SIGNAALI</p><h3>Mittausasetukset</h3></div><span class="tag">48 kHz</span></div>
+        <label>Mittausaika <output id="durationOut">30 s</output><input id="duration" type="range" min="10" max="60" step="5" value="30"></label>
+        <div class="grid two">
+          <label>Taajuusalue<select id="band"><option value="40,16000">40–16 000 Hz</option><option value="60,12000">60–12 000 Hz</option><option value="80,10000">80–10 000 Hz</option></select></label>
+          <label>Tasoitus<select id="smoothing"><option value="24">1/24 oktaavia</option><option value="12" selected>1/12 oktaavia</option><option value="6">1/6 oktaavia</option></select></label>
+          <label>Bassokompensaatio<select id="lowBoost"><option value="0">Pois</option><option value="1">Kevyt +1 dB</option><option value="2" selected>Normaali +2 dB</option><option value="3">Vahva +3 dB</option></select></label>
+          <label>IR-pituus<select id="irLength"><option>1024</option><option selected>2048</option><option>4096</option></select></label>
+          <label>Taso<input id="outputGain" type="range" min="0.02" max="0.35" step="0.01" value="0.12"><small id="gainOut">12 %</small></label>
+        </div>
+        <details><summary>Turvallisuus ja signaaliketju</summary><p>Aloita pienellä äänenvoimakkuudella. Bluetooth-lähtö → neutraali pääteaste → kaiutinkaappi. Pidä puhelin 2–5 cm päässä kartiosta. Efektiketjun ohitus on tässä hyödyksi.</p></details>
+      </div>
+      <button id="noiseTestBtn" class="secondary">Toista pink noisea</button>
+      <button id="prepareBtn" class="primary">Valmistele mittaus</button>
+    </section>
+
+    <section id="measure" class="view">
+      <div class="card meter-card">
+        <div class="meter-head"><div><p class="eyebrow">LIVE ANALYZER</p><h3 id="measureTitle">Odottamassa</h3></div><strong id="timer">00:30</strong></div>
+        <canvas id="spectrum" width="900" height="420" aria-label="Mitattu taajuusvaste"></canvas>
+        <div class="freq-labels"><span>40 Hz</span><span>100</span><span>1k</span><span>10k</span><span>16k</span></div>
+        <div class="level"><span>Mikrofonitaso</span><div><i id="levelBar"></i></div><output id="levelText">–∞ dB</output></div>
+      </div>
+      <div class="hint"><span>◎</span><p><strong>Liikuta hitaasti.</strong> Kuljeta puhelinta pölykupin keskeltä kartion reunalle ja takaisin.</p></div>
+      <button id="measureBtn" class="primary">Aloita mittaus</button>
+      <button id="stopBtn" class="secondary" hidden>Lopeta ja käsittele</button>
+    </section>
+
+    <section id="export" class="view">
+      <div class="card result-card">
+        <p id="resultStatus" class="eyebrow accent">IR VALMIS · TASO NORMALISOITU</p><h3>Minimum-phase cabinet IR</h3>
+        <canvas id="impulse" width="900" height="260" aria-label="Impulssivaste"></canvas>
+        <dl><div><dt>Pituus</dt><dd id="resultLength">2048 samples</dd></div><div><dt>Kesto</dt><dd id="resultMs">42.7 ms</dd></div><div><dt>Formaatti</dt><dd>Mono · 24-bit WAV</dd></div></dl>
+      </div>
+      <label class="export-option"><input id="normalizeExport" type="checkbox" checked><span id="normalizeLabel">Normalisoi IR:n taso tallennettaessa</span></label>
+      <label class="filename-field">Tiedoston nimi<input id="filename" type="text" inputmode="text" autocomplete="off" maxlength="80" aria-describedby="filenameHint"><small id="filenameHint">.wav lisätään automaattisesti</small></label>
+      <button id="downloadBtn" class="primary">Lataa IR-tiedosto</button>
+      <button id="againBtn" class="secondary">Tee uusi mittaus</button>
+    </section>
+
+    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.8.1</span></footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=81"></script>
+</body>
+</html>
