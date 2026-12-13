@@ -71,6 +71,7 @@
     </section>
 
     <section id="export" class="view">
+      <div id="resultClipWarning" class="clip-warning" role="alert" hidden><b>!</b><span id="resultClipWarningText">Mittaus yliohjautui. Tee uusi mittaus pienemmällä äänenvoimakkuudella tai kauempana kaiuttimesta.</span></div>
       <div class="card result-card">
         <p id="resultStatus" class="eyebrow accent">IR VALMIS · TASO NORMALISOITU</p><h3>Minimum-phase cabinet IR</h3>
         <canvas id="impulse" width="900" height="260" aria-label="Impulssivaste"></canvas>
@@ -82,9 +83,9 @@
       <button id="againBtn" class="secondary">Tee uusi mittaus</button>
     </section>
 
-    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.9.1</span></footer>
+    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.9.2</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=91"></script>
+  <script src="app.js?v=92"></script>
 </body>
 </html>
