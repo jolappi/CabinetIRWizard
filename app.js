@@ -6,6 +6,7 @@ en:{ready:'Ready',hero:'Capture the speaker character.<br><em>Leave the room beh
 const CLIP_TEXT={fi:{warning:'Mikrofoni yliohjautuu. Pienennä kohinan äänenvoimakkuutta tai siirrä puhelinta kauemmas kaiuttimesta.',toast:'Mikrofoni särkee — pienennä toistolaitteen äänenvoimakkuutta.',result:'Mittaus yliohjautui. Tee uusi mittaus pienemmällä äänenvoimakkuudella tai kauempana kaiuttimesta.'},en:{warning:'The microphone is clipping. Lower the noise playback volume or move the phone farther from the speaker.',toast:'Microphone clipping — lower the playback device volume.',result:'The measurement clipped. Repeat it at a lower playback volume or farther from the speaker.'}};
 const LEVEL_CHECK_TEXT={fi:{button:'Tarkista taso 5 s (valinnainen)',checking:'Kuunnellaan…',good:'Taso hyvä — voit aloittaa mittauksen.',quiet:'Signaali on liian hiljainen. Nosta kohinan tasoa tai siirrä puhelinta lähemmäs.',danger:'Mikrofoni yliohjautuu. Pienennä kohinan tasoa tai siirrä puhelinta kauemmas.'},en:{button:'Check level for 5 s (optional)',checking:'Listening…',good:'Level is good — you can start the measurement.',quiet:'The signal is too quiet. Raise the noise level or move the phone closer.',danger:'The microphone is clipping. Lower the noise level or move the phone farther away.'}};
 const BAND_TEXT={fi:{experimental:'20–16 000 Hz · kokeellinen',bass:'30–16 000 Hz · bassokaappi',warning:'20 Hz on kokeellinen. Käytä pientä äänenvoimakkuutta; puhelimen mikrofoni voi olla epätarkka näin alhaalla.'},en:{experimental:'20–16,000 Hz · experimental',bass:'30–16,000 Hz · bass cabinet',warning:'20 Hz is experimental. Use a low playback level; the phone microphone may be inaccurate this low.'}};
+const ANDROID_TEXT={fi:'<strong>Android:</strong> Mittaus onnistuu yleensä yhdellä laitteella — Bluetooth-toisto voi jatkua mikrofonin ollessa käytössä.',en:'<strong>Android:</strong> Measurement usually works with one device — Bluetooth playback can continue while the microphone is in use.'};
 let currentLang=localStorage.getItem('cabIrLang')||'fi';
 const t=k=>I18N[currentLang][k]||k;
 function lead(sel,text){const e=$(sel);if(e&&e.firstChild)e.firstChild.nodeValue=text+' '}
@@ -13,8 +14,9 @@ function applyLanguage(lang){currentLang=lang;localStorage.setItem('cabIrLang',l
 function updateClipText(){$('#clipWarningText').textContent=CLIP_TEXT[currentLang].warning;$('#resultClipWarningText').textContent=CLIP_TEXT[currentLang].result}
 function updateLevelCheckText(){if(!state.preflightRaf)$('#checkLevelBtn').textContent=LEVEL_CHECK_TEXT[currentLang].button}
 function updateBandText(){const opts=$$('#band option');opts[0].textContent=BAND_TEXT[currentLang].experimental;opts[1].textContent=BAND_TEXT[currentLang].bass}
-function updateVersion(){$('#appVersion').textContent=currentLang==='fi'?'Versio 0.10.4':'Version 0.10.4'}
-$('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateVersion()};
+function updateAndroidText(){$('#androidNote').innerHTML=ANDROID_TEXT[currentLang]}
+function updateVersion(){$('#appVersion').textContent=currentLang==='fi'?'Versio 0.10.5':'Version 0.10.5'}
+$('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateAndroidText();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateAndroidText();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
 $('#filename').value=`cabinet-ir-${new Date().toISOString().slice(0,10)}`;
 duration.oninput=()=>{$('#durationOut').value=`${duration.value} s`;$('#timer').textContent=`00:${String(duration.value).padStart(2,'0')}`};
@@ -95,5 +97,6 @@ applyLanguage(currentLang);
 updateClipText();
 updateLevelCheckText();
 updateBandText();
+updateAndroidText();
 updateVersion();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
