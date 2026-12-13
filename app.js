@@ -7,6 +7,8 @@ const CLIP_TEXT={fi:{warning:'Mikrofoni yliohjautuu. Pienennä kohinan äänenvo
 const LEVEL_CHECK_TEXT={fi:{button:'Tarkista taso 5 s (valinnainen)',checking:'Kuunnellaan…',good:'Taso hyvä — voit aloittaa mittauksen.',quiet:'Signaali on liian hiljainen. Nosta kohinan tasoa tai siirrä puhelinta lähemmäs.',danger:'Mikrofoni yliohjautuu. Pienennä kohinan tasoa tai siirrä puhelinta kauemmas.'},en:{button:'Check level for 5 s (optional)',checking:'Listening…',good:'Level is good — you can start the measurement.',quiet:'The signal is too quiet. Raise the noise level or move the phone closer.',danger:'The microphone is clipping. Lower the noise level or move the phone farther away.'}};
 const BAND_TEXT={fi:{experimental:'20–16 000 Hz · kokeellinen',bass:'30–16 000 Hz · bassokaappi',warning:'20 Hz on kokeellinen. Käytä pientä äänenvoimakkuutta; puhelimen mikrofoni voi olla epätarkka näin alhaalla.'},en:{experimental:'20–16,000 Hz · experimental',bass:'30–16,000 Hz · bass cabinet',warning:'20 Hz is experimental. Use a low playback level; the phone microphone may be inaccurate this low.'}};
 const ANDROID_TEXT={fi:'<strong>Android:</strong> Mittaus onnistuu yleensä yhdellä laitteella — Bluetooth-toisto voi jatkua mikrofonin ollessa käytössä.',en:'<strong>Android:</strong> Measurement usually works with one device — Bluetooth playback can continue while the microphone is in use.'};
+const LIBRARY_TEXT={fi:{title:'Ladattavat IR-mallit (35)',info:'Kokeellisia käyttäjämittauksia. Valeton GP-5 Bluetooth-liitäntänä ja Hughes & Kettner Stompman pääteasteena.',room:'Room-testi · MacBook Pro',galaxy:'Galaxy Tab',iphone14:'iPhone 14',iphone11:'iPhone 11'},en:{title:'Downloadable IR samples (35)',info:'Experimental user measurements. Valeton GP-5 as the Bluetooth interface and Hughes & Kettner Stompman as the power amp.',room:'Room test · MacBook Pro',galaxy:'Galaxy Tab',iphone14:'iPhone 14',iphone11:'iPhone 11'}};
+const LIBRARY_FILES={room:['room-et90-g12h100-v30-laptop-mb-pro.wav'],galaxy:['G12k100galaxytabnorm.wav','V30galaxytabnorm2.wav','G12h100galaxytab.wav','V30galaxytabnorm.wav','Et90galaxytab2norm.wav','G12k100galaxytab2.wav','G12h100galaxytabunnorm.wav','G12k100galaxytabnorm2.wav','V30galaxytab.wav','G12k100galaxytab.wav','Et90galaxytab2.wav','Et90galaxytab1.wav','V30galaxytab2.wav'],iphone14:['Et90iphone14nonorm.wav','V30iphone14norm.wav','G12h100iphone14nonorm 2.wav','Et90fixediphone14norm.wav','G12h100iphone14nonorm.wav','G12k100iphone14nonorm.wav','G12k100iphone14norm.wav','Et90fixediphone14nonorm.wav','Et90iphone14norm.wav','V30iphone14nonorm.wav'],iphone11:['firsttestever-et90-iphone11.wav','G12k100norm-iphone11.wav','G12h100-normalized-iphone11.wav','Et90-fixedposition-normalized-iphone11.wav','orangeV30-iphone11.wav','G12h100fixed-iphone11.wav','G12k100nonorm-iphone11.wav','Et90nonormalization-iphone11.wav','G12h100-nonormalization-iphone11.wav','Et90normalized-iphone11.wav','orangeV30cabwizardnonormalization-iphone11.wav']};
 let currentLang=localStorage.getItem('cabIrLang')||'fi';
 const t=k=>I18N[currentLang][k]||k;
 function lead(sel,text){const e=$(sel);if(e&&e.firstChild)e.firstChild.nodeValue=text+' '}
@@ -15,8 +17,9 @@ function updateClipText(){$('#clipWarningText').textContent=CLIP_TEXT[currentLan
 function updateLevelCheckText(){if(!state.preflightRaf)$('#checkLevelBtn').textContent=LEVEL_CHECK_TEXT[currentLang].button}
 function updateBandText(){const opts=$$('#band option');opts[0].textContent=BAND_TEXT[currentLang].experimental;opts[1].textContent=BAND_TEXT[currentLang].bass}
 function updateAndroidText(){$('#androidNote').innerHTML=ANDROID_TEXT[currentLang]}
-function updateVersion(){$('#appVersion').textContent=currentLang==='fi'?'Versio 0.10.5':'Version 0.10.5'}
-$('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateAndroidText();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateAndroidText();updateVersion()};
+function renderLibrary(){const x=LIBRARY_TEXT[currentLang];$('#libraryTitle').textContent=x.title;$('#libraryInfo').textContent=x.info;const groups=[['room',x.room,''],['galaxy',x.galaxy,'galaxytab/'],['iphone14',x.iphone14,'iphone14/'],['iphone11',x.iphone11,'iphone11/']];$('#irLibrary').innerHTML=groups.map(([key,title,dir])=>`<div class="ir-group"><h4>${title}</h4>${LIBRARY_FILES[key].map(name=>`<a href="ir-library/${dir}${encodeURIComponent(name)}" download>${name}</a>`).join('')}</div>`).join('')}
+function updateVersion(){$('#appVersion').textContent=currentLang==='fi'?'Versio 0.11.0':'Version 0.11.0'}
+$('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateAndroidText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateAndroidText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
 $('#filename').value=`cabinet-ir-${new Date().toISOString().slice(0,10)}`;
 duration.oninput=()=>{$('#durationOut').value=`${duration.value} s`;$('#timer').textContent=`00:${String(duration.value).padStart(2,'0')}`};
@@ -98,5 +101,6 @@ updateClipText();
 updateLevelCheckText();
 updateBandText();
 updateAndroidText();
+renderLibrary();
 updateVersion();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
