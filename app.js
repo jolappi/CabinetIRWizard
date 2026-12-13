@@ -13,7 +13,7 @@ function applyLanguage(lang){currentLang=lang;localStorage.setItem('cabIrLang',l
 function updateClipText(){$('#clipWarningText').textContent=CLIP_TEXT[currentLang].warning;$('#resultClipWarningText').textContent=CLIP_TEXT[currentLang].result}
 function updateLevelCheckText(){if(!state.preflightRaf)$('#checkLevelBtn').textContent=LEVEL_CHECK_TEXT[currentLang].button}
 function updateBandText(){const opts=$$('#band option');opts[0].textContent=BAND_TEXT[currentLang].experimental;opts[1].textContent=BAND_TEXT[currentLang].bass}
-function updateVersion(){$('#appVersion').textContent=currentLang==='fi'?'Versio 0.10.3':'Version 0.10.3'}
+function updateVersion(){$('#appVersion').textContent=currentLang==='fi'?'Versio 0.10.4':'Version 0.10.4'}
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
 $('#filename').value=`cabinet-ir-${new Date().toISOString().slice(0,10)}`;
@@ -81,8 +81,8 @@ function normalizeLevel(a){
   let energy=0,peak=0;for(const x of a)energy+=x*x;
   let scale=.9/(Math.sqrt(energy)||1);for(const x of a)peak=Math.max(peak,Math.abs(x*scale));if(peak<.9)scale*=.9/(peak||1);else if(peak>.98)scale*=.98/peak;for(let i=0;i<a.length;i++)a[i]*=scale
 }
-function fixedExportGain(a){const gain=16;let peak=0;for(let i=0;i<a.length;i++){a[i]*=gain;peak=Math.max(peak,Math.abs(a[i]))}if(peak>.98)for(let i=0;i<a.length;i++)a[i]*=.98/peak}
-function rebuildOutput(){if(!state.irBase)return;state.ir=Float32Array.from(state.irBase);if($('#normalizeExport').checked)normalizeLevel(state.ir);else fixedExportGain(state.ir);state.wav=wav24(state.ir,48000);$('#resultStatus').textContent=$('#normalizeExport').checked?t('irDone'):t('irRaw');drawImpulse()}
+function legacyExportLevel(a){let peak=0;for(const x of a)peak=Math.max(peak,Math.abs(x));const scale=.92/(peak||1);for(let i=0;i<a.length;i++)a[i]*=scale}
+function rebuildOutput(){if(!state.irBase)return;state.ir=Float32Array.from(state.irBase);if($('#normalizeExport').checked)normalizeLevel(state.ir);else legacyExportLevel(state.ir);state.wav=wav24(state.ir,48000);$('#resultStatus').textContent=$('#normalizeExport').checked?t('irDone'):t('irRaw');drawImpulse()}
 function wav24(samples,sr){const b=new ArrayBuffer(44+samples.length*3),v=new DataView(b),s=(o,x)=>[...x].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');v.setUint32(4,36+samples.length*3,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*3,true);v.setUint16(32,3,true);v.setUint16(34,24,true);s(36,'data');v.setUint32(40,samples.length*3,true);samples.forEach((x,i)=>{let q=Math.round(Math.max(-1,Math.min(1,x))*8388607);if(q<0)q+=16777216;v.setUint8(44+i*3,q&255);v.setUint8(45+i*3,(q>>8)&255);v.setUint8(46+i*3,(q>>16)&255)});return new Blob([b],{type:'audio/wav'})}
 function canvasBase(c){const x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle='#293029';x.lineWidth=1;for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,h*i/6);x.lineTo(w,h*i/6);x.stroke()}return[x,w,h]}
 function drawSpectrum(a){const [x,w,h]=canvasBase($('#spectrum'));x.beginPath();for(let p=0;p<w;p++){const f=40*(16000/40)**(p/w),i=Math.min(a.length-1,Math.round(f*state.analyser.fftSize/state.ctx.sampleRate)),db=a[i],y=h-Math.max(0,Math.min(h,(db+90)/90*h));p?x.lineTo(p,y):x.moveTo(p,y)}x.strokeStyle='#d6ff37';x.lineWidth=3;x.stroke()}
