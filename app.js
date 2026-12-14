@@ -23,7 +23,13 @@ function updateBandText(){const opts=$$('#band option');opts[0].textContent=BAND
 function updateGuideText(){const x=GUIDE_TEXT[currentLang];$('.lede').textContent=LEDE_TEXT[currentLang];$('.ios-guide .eyebrow').textContent=x.eyebrow;$('.ios-guide h3').textContent=x.title;$('.ios-guide div p:last-child').textContent=x.why;$('.ios-guide ol').innerHTML=x.steps;$('#deviceNote').innerHTML=DEVICE_TEXT[currentLang];$('.hint p').innerHTML=MEASURE_HINT_TEXT[currentLang]}
 function updateConnectionText(){$('#connectionNote').innerHTML=CONNECTION_TEXT[currentLang]}
 function renderLibrary(){const x=LIBRARY_TEXT[currentLang];$('#libraryTitle').textContent=x.title;$('#libraryInfo').textContent=x.info;const groups=[['room',x.room,''],['galaxy',x.galaxy,'galaxytab/'],['ipad',x.ipad,'ipad-air3/'],['iphone14',x.iphone14,'iphone14/'],['iphone11',x.iphone11,'iphone11/']];$('#irLibrary').innerHTML=groups.map(([key,title,dir])=>`<div class="ir-group"><h4>${title}</h4>${LIBRARY_FILES[key].map(name=>`<a href="ir-library/${dir}${encodeURIComponent(name)}" download>${name}</a>`).join('')}</div>`).join('')}
-function updateVersion(){$('#appVersion').textContent=currentLang==='fi'?'Versio 0.11.5':'Version 0.11.5'}
+function updateVersion(){
+  const fi=currentLang==='fi';
+  $('#toneLabel').textContent=fi?'Mikrofonin sävy · kokeellinen':'Microphone tone · experimental';
+  $('#tone').options[0].textContent=fi?'Ei lisäsävyä':'No added tone';
+  $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vientiin. Mittausmikrofonin oma sävy jää mukaan.':'Approximate EQ applied only on export. The recording microphone’s own tone remains.';
+  $('#appVersion').textContent=fi?'Versio 0.12.0':'Version 0.12.0';
+}
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
 $('#filename').value=`cabinet-ir-${new Date().toISOString().slice(0,10)}`;
@@ -77,7 +83,7 @@ function tick(){
 function finish(){
   cancelAnimationFrame(state.raf);stopNoise();if(!state.frames)return;
   const mag=Float64Array.from(state.sum,x=>x/state.frames);compensatePinkNoise(mag,state.ctx.sampleRate,state.analyser.fftSize);compensateLowShelf(mag,state.ctx.sampleRate,state.analyser.fftSize,Number($('#lowBoost').value));const oct=Number($('#smoothing').value);smoothFractionalOctave(mag,state.ctx.sampleRate,state.analyser.fftSize,oct);
-  const [lo,hi]=$('#band').value.split(',').map(Number);taperBand(mag,state.ctx.sampleRate,state.analyser.fftSize,lo,hi);const n=Number($('#irLength').value);state.irBase=minimumPhase(mag,n);windowImpulse(state.irBase);rebuildOutput();
+  const [lo,hi]=$('#band').value.split(',').map(Number);taperBand(mag,state.ctx.sampleRate,state.analyser.fftSize,lo,hi);const n=Number($('#irLength').value);state.measuredMag=mag;state.measureRate=state.ctx.sampleRate;state.irBase=minimumPhase(mag,n);windowImpulse(state.irBase);rebuildOutput();
   $('#resultLength').textContent=`${n} samples`;$('#resultMs').textContent=`${(n/48).toFixed(1)} ms`;drawImpulse();$('#resultClipWarning').hidden=!state.clipDetected;$('#measureBtn').hidden=false;$('#stopBtn').hidden=true;$('#measureTitle').textContent=t('ready');$('#statusPill').classList.remove('live');$('#statusPill').textContent=t('irReady');show('export');
 }
 function smoothFractionalOctave(a,sr,n,frac){const copy=a.slice();for(let i=1;i<a.length;i++){const f=i*sr/n,w=Math.max(1,Math.round(i*(2**(1/(2*frac))-2**(-1/(2*frac))))),l=Math.max(1,i-w),h=Math.min(a.length-1,i+w);let sum=0,c=0;for(let j=l;j<=h;j++){sum+=copy[j];c++}a[i]=sum/c}}
@@ -92,13 +98,36 @@ function normalizeLevel(a){
   let scale=.9/(Math.sqrt(energy)||1);for(const x of a)peak=Math.max(peak,Math.abs(x*scale));if(peak<.9)scale*=.9/(peak||1);else if(peak>.98)scale*=.98/peak;for(let i=0;i<a.length;i++)a[i]*=scale
 }
 function legacyExportLevel(a){let peak=0;for(const x of a)peak=Math.max(peak,Math.abs(x));const scale=.92/(peak||1);for(let i=0;i<a.length;i++)a[i]*=scale}
-function rebuildOutput(){if(!state.irBase)return;state.ir=Float32Array.from(state.irBase);if($('#normalizeExport').checked)normalizeLevel(state.ir);else legacyExportLevel(state.ir);state.wav=wav24(state.ir,48000);$('#resultStatus').textContent=$('#normalizeExport').checked?t('irDone'):t('irRaw');drawImpulse()}
+// Illustrative voicings in dB, not calibration data. Interpolate on a log-frequency axis.
+const toneHz=[20,50,100,200,500,1000,2000,3500,5000,7000,10000,15000,20000];
+const tones={
+  SM57: [-16,-9,-5,-2,0,0,1,4,6,3,4,-5,-15],
+  RB100:[-6,-1,1,1.5,1,0,-0.5,-1,-2,-3,-5,-8,-14],
+  MD421:[-9,-3,-1,0,0,0,1,2.5,3.5,4,2,-2,-10],
+  R121: [-5,-1,0.5,1,0,0,0,-0.5,0,-1,-2,-5,-11]
+};
+function voicedIR(base,mag,sr,key){
+  if(!key)return base.slice();
+  const db=tones[key], shaped=mag.slice();
+  let j=1;
+  for(let i=0;i<shaped.length;i++){
+    const f=Math.max(20,Math.min(20000,i*sr/(2*mag.length)));
+    while(f>toneHz[j])j++;
+    const mix=Math.log(f/toneHz[j-1])/Math.log(toneHz[j]/toneHz[j-1]);
+    shaped[i]*=10**((db[j-1]+mix*(db[j]-db[j-1]))/20);
+  }
+  const ir=minimumPhase(shaped,base.length);
+  windowImpulse(ir);
+  return ir;
+}
+$('#tone').onchange=rebuildOutput;
+function rebuildOutput(){if(!state.irBase)return;state.ir=voicedIR(state.irBase,state.measuredMag,state.measureRate,$('#tone').value);if($('#normalizeExport').checked)normalizeLevel(state.ir);else legacyExportLevel(state.ir);state.wav=wav24(state.ir,48000);$('#resultStatus').textContent=$('#normalizeExport').checked?t('irDone'):t('irRaw');drawImpulse()}
 function wav24(samples,sr){const b=new ArrayBuffer(44+samples.length*3),v=new DataView(b),s=(o,x)=>[...x].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');v.setUint32(4,36+samples.length*3,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*3,true);v.setUint16(32,3,true);v.setUint16(34,24,true);s(36,'data');v.setUint32(40,samples.length*3,true);samples.forEach((x,i)=>{let q=Math.round(Math.max(-1,Math.min(1,x))*8388607);if(q<0)q+=16777216;v.setUint8(44+i*3,q&255);v.setUint8(45+i*3,(q>>8)&255);v.setUint8(46+i*3,(q>>16)&255)});return new Blob([b],{type:'audio/wav'})}
 function canvasBase(c){const x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle='#293029';x.lineWidth=1;for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,h*i/6);x.lineTo(w,h*i/6);x.stroke()}return[x,w,h]}
 function drawSpectrum(a){const [x,w,h]=canvasBase($('#spectrum'));x.beginPath();for(let p=0;p<w;p++){const f=40*(16000/40)**(p/w),i=Math.min(a.length-1,Math.round(f*state.analyser.fftSize/state.ctx.sampleRate)),db=a[i],y=h-Math.max(0,Math.min(h,(db+90)/90*h));p?x.lineTo(p,y):x.moveTo(p,y)}x.strokeStyle='#d6ff37';x.lineWidth=3;x.stroke()}
 function drawIdle(){const n=2048,a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=-70+8*Math.sin(i/50);drawSpectrum(a)}
 function drawImpulse(){const [x,w,h]=canvasBase($('#impulse'));x.beginPath();for(let p=0;p<w;p++){const i=Math.min(state.ir.length-1,Math.floor(p/w*state.ir.length)),y=h/2-state.ir[i]*h*.44;p?x.lineTo(p,y):x.moveTo(p,y)}x.strokeStyle='#ff7448';x.lineWidth=2;x.stroke()}
-$('#downloadBtn').onclick=()=>{if(!state.wav)return;const raw=$('#filename').value.replace(/\.wav$/i,'').trim(),safe=(raw||`cabinet-ir-${new Date().toISOString().slice(0,10)}`).replace(/[^a-zA-Z0-9äöåÄÖÅ_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'cabinet-ir';$('#filename').value=safe;const a=document.createElement('a');a.href=URL.createObjectURL(state.wav);a.download=`${safe}.wav`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#downloadBtn').onclick=()=>{if(!state.wav)return;const raw=$('#filename').value.replace(/\.wav$/i,'').trim(),safe=(raw||`cabinet-ir-${new Date().toISOString().slice(0,10)}`).replace(/[^a-zA-Z0-9äöåÄÖÅ_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'cabinet-ir';$('#filename').value=safe;const a=document.createElement('a');a.href=URL.createObjectURL(state.wav);a.download=safe+($('#tone').value?'-'+$('#tone').value:'')+'.wav';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#againBtn').onclick=()=>show('setup');
 $('#normalizeExport').onchange=rebuildOutput;
 applyLanguage(currentLang);

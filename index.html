@@ -88,15 +88,26 @@
         <canvas id="impulse" width="900" height="260" aria-label="Impulssivaste"></canvas>
         <dl><div><dt>Pituus</dt><dd id="resultLength">2048 samples</dd></div><div><dt>Kesto</dt><dd id="resultMs">42.7 ms</dd></div><div><dt>Formaatti</dt><dd>Mono · 24-bit WAV</dd></div></dl>
       </div>
+      <label class="filename-field">
+        <span id="toneLabel">Mikrofonin sävy · kokeellinen</span>
+        <select id="tone" aria-describedby="toneHelp" style="width:100%;min-width:0">
+          <option value="">Ei lisäsävyä</option>
+          <option value="SM57">Shure SM57</option>
+          <option value="RB100">t.bone RB 100</option>
+          <option value="MD421">Sennheiser MD 421 II</option>
+          <option value="R121">Royer R-121</option>
+        </select>
+        <span id="toneHelp" style="line-height:1.5"></span>
+      </label>
       <label class="export-option"><input id="normalizeExport" type="checkbox" checked><span id="normalizeLabel">Normalisoi IR:n taso tallennettaessa</span></label>
       <label class="filename-field">Tiedoston nimi<input id="filename" type="text" inputmode="text" autocomplete="off" maxlength="80" aria-describedby="filenameHint"><small id="filenameHint">.wav lisätään automaattisesti</small></label>
       <button id="downloadBtn" class="primary">Lataa IR-tiedosto</button>
       <button id="againBtn" class="secondary">Tee uusi mittaus</button>
     </section>
 
-    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.11.5</span></footer>
+    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.0</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=115"></script>
+  <script src="app.js?v=120"></script>
 </body>
 </html>
