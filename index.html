@@ -40,9 +40,9 @@
     <section id="setup" class="view active">
       <aside class="card ios-guide">
         <span class="phone" aria-hidden="true">●</span>
-        <div><p class="eyebrow accent">IPHONE-OHJE</p><h3>Käytä kahta laitetta</h3><p>iOS katkaisee Bluetooth-äänen, kun Safari avaa mikrofonin.</p></div>
-        <ol><li><strong>Läppäri tai toinen puhelin:</strong> yhdistä GP-5 Audioon ja paina Toista pink noisea.</li><li><strong>iPhone:</strong> avaa sama sovellus, valmistele mittaus ja mittaa kaiutin.</li><li>Pidä kohina käynnissä koko mittauksen ajan ja pysäytä se lopuksi toistolaitteesta.</li></ol>
-        <p id="androidNote" class="android-note"><strong>Android:</strong> Mittaus onnistuu yleensä yhdellä laitteella — Bluetooth-toisto voi jatkua mikrofonin ollessa käytössä.</p>
+        <div><p class="eyebrow accent">IPHONE / IPAD</p><h3>Käytä tarvittaessa kahta laitetta</h3><p>iPhone ja iPad voivat siirtää äänen pois Bluetoothista, kun Safari avaa mikrofonin.</p></div>
+        <ol><li><strong>Yksi laite:</strong> jos kohina ja mikrofoni toimivat yhtä aikaa, tee koko mittaus samalla läppärillä, puhelimella tai tabletilla.</li><li><strong>iPhone/iPad-poikkeus:</strong> jos Bluetooth katkeaa, toista kohina millä tahansa toisella laitteella ja mittaa iPhonella tai iPadilla.</li><li>Ratkaisevaa on vain, että kohina kuuluu kaiuttimesta ja mittaava laite saa mikrofonisignaalin.</li></ol>
+        <p id="deviceNote" class="android-note"><strong>Laiteriippumaton:</strong> Voit käyttää yhtä laitetta tai jakaa toiston ja mittauksen useille laitteille. Läppäri, puhelin ja tabletti käyvät kaikki.</p>
         <p id="connectionNote" class="android-note"><strong>Muut liitännät:</strong> Bluetooth ei ole pakollinen. Kohinan voi toistaa USB-äänikortin tai muun ulostulon kautta. Mittausmikrofonin voi kytkeä äänikortin sisääntuloon, jos selain käyttää sitä mikrofonilähteenä. Valitse äänikortti järjestelmän oletussyötöksi ennen mittauksen valmistelua. Älä kytke vahvistimen kaiutinlähtöä äänikortin tuloon.</p>
       </aside>
       <div class="card section-card">
@@ -74,7 +74,7 @@
         <div class="level"><span>Mikrofonitaso</span><div><i id="levelBar"></i></div><output id="levelText">–∞ dB</output></div>
         <div id="clipWarning" class="clip-warning" role="alert" hidden><b>!</b><span id="clipWarningText">Mikrofoni yliohjautuu. Pienennä kohinan äänenvoimakkuutta tai siirrä puhelinta kauemmas kaiuttimesta.</span></div>
       </div>
-      <div class="hint"><span>◎</span><p><strong>Liikuta hitaasti.</strong> Kuljeta puhelinta pölykupin keskeltä kartion reunalle ja takaisin.</p></div>
+      <div class="hint"><span>◎</span><p><strong>Valitse mittaustapa.</strong> Liikuta mikrofonia hitaasti pölykupin keskeltä kartion reunalle ja takaisin, tai pidä se halutussa kiinteässä kohdassa single-position IR:ää varten.</p></div>
       <button id="checkLevelBtn" class="secondary">Tarkista taso 5 s (valinnainen)</button>
       <div id="levelCheckResult" class="level-check" role="status" hidden></div>
       <button id="measureBtn" class="primary">Aloita mittaus</button>
@@ -94,9 +94,9 @@
       <button id="againBtn" class="secondary">Tee uusi mittaus</button>
     </section>
 
-    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.11.3</span></footer>
+    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.11.4</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=113"></script>
+  <script src="app.js?v=114"></script>
 </body>
 </html>
