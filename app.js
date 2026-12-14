@@ -22,13 +22,17 @@ function updateLevelCheckText(){if(!state.preflightRaf)$('#checkLevelBtn').textC
 function updateBandText(){const opts=$$('#band option');opts[0].textContent=BAND_TEXT[currentLang].experimental;opts[1].textContent=BAND_TEXT[currentLang].bass}
 function updateGuideText(){const x=GUIDE_TEXT[currentLang];$('.lede').textContent=LEDE_TEXT[currentLang];$('.ios-guide .eyebrow').textContent=x.eyebrow;$('.ios-guide h3').textContent=x.title;$('.ios-guide div p:last-child').textContent=x.why;$('.ios-guide ol').innerHTML=x.steps;$('#deviceNote').innerHTML=DEVICE_TEXT[currentLang];$('.hint p').innerHTML=MEASURE_HINT_TEXT[currentLang]}
 function updateConnectionText(){$('#connectionNote').innerHTML=CONNECTION_TEXT[currentLang]}
-function renderLibrary(){const x=LIBRARY_TEXT[currentLang];$('#libraryTitle').textContent=x.title;$('#libraryInfo').textContent=x.info;const groups=[['room',x.room,''],['galaxy',x.galaxy,'galaxytab/'],['ipad',x.ipad,'ipad-air3/'],['iphone14',x.iphone14,'iphone14/'],['iphone11',x.iphone11,'iphone11/']];$('#irLibrary').innerHTML=groups.map(([key,title,dir])=>`<div class="ir-group"><h4>${title}</h4>${LIBRARY_FILES[key].map(name=>`<a href="ir-library/${dir}${encodeURIComponent(name)}" download>${name}</a>`).join('')}</div>`).join('')}
+const downloadNames={
+  'Unknownipad.wav':'DH-75 100 W - iPad Air 3.wav',
+  'Unknowniphone11.wav':'DH-75 100 W - iPhone 11.wav'
+};
+function renderLibrary(){const x=LIBRARY_TEXT[currentLang];$('#libraryTitle').textContent=x.title;$('#libraryInfo').textContent=x.info;const groups=[['room',x.room,''],['galaxy',x.galaxy,'galaxytab/'],['ipad',x.ipad,'ipad-air3/'],['iphone14',x.iphone14,'iphone14/'],['iphone11',x.iphone11,'iphone11/']];$('#irLibrary').innerHTML=groups.map(([key,title,dir])=>`<div class="ir-group"><h4>${title}</h4>${LIBRARY_FILES[key].map(name=>`<a href="ir-library/${dir}${encodeURIComponent(name)}" download="${downloadNames[name] || name}">${downloadNames[name] || name}</a>`).join('')}</div>`).join('')}
 function updateVersion(){
   const fi=currentLang==='fi';
   $('#toneLabel').textContent=fi?'Mikrofonin sävy · kokeellinen':'Microphone tone · experimental';
   $('#tone').options[0].textContent=fi?'Ei lisäsävyä':'No added tone';
   $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vientiin. Mittausmikrofonin oma sävy jää mukaan.':'Approximate EQ applied only on export. The recording microphone’s own tone remains.';
-  $('#appVersion').textContent=fi?'Versio 0.12.1':'Version 0.12.1';
+  $('#appVersion').textContent=fi?'Versio 0.12.2':'Version 0.12.2';
 }
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
