@@ -105,9 +105,18 @@
       <button id="againBtn" class="secondary">Tee uusi mittaus</button>
     </section>
 
-    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.3</span></footer>
+    <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.4</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=123"></script>
+  <script src="app.js?v=124"></script>
+  <script>
+    if (['jounilappi.hopto.org', 'jolappi.github.io'].includes(location.hostname)) {
+      const counter = document.createElement('script');
+      counter.dataset.goatcounter = 'https://cncgw.goatcounter.com/count';
+      counter.async = true;
+      counter.src = 'https://gc.zgo.at/count.js';
+      document.head.appendChild(counter);
+    }
+  </script>
 </body>
 </html>

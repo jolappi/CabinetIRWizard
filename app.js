@@ -32,7 +32,7 @@ function updateVersion(){
   $('#toneLabel').textContent=fi?'Mikrofonin sävy · kokeellinen':'Microphone tone · experimental';
   $('#tone').options[0].textContent=fi?'Ei lisäsävyä':'No added tone';
   $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vientiin. Mittausmikrofonin oma sävy jää mukaan.':'Approximate EQ applied only on export. The recording microphone’s own tone remains.';
-  $('#appVersion').textContent=fi?'Versio 0.12.3':'Version 0.12.3';
+  $('#appVersion').textContent=fi?'Versio 0.12.4':'Version 0.12.4';
 }
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
