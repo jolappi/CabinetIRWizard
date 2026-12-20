@@ -101,7 +101,7 @@
         </select>
         <span id="toneHelp" style="line-height:1.5"></span>
       </label>
-      <label class="filename-field"><span id="exportLevelLabel">Taso tallennettaessa</span><select id="exportLevel" style="width:100%;min-width:0"><option value="normalize" selected>Normalisoi</option><option value="maximize">Maksimoi (0 dBFS)</option><option value="raw">Alkuperäinen taso</option></select></label>
+      <label class="filename-field"><span id="exportLevelLabel">Taso tallennettaessa</span><select id="exportLevel" style="width:100%;min-width:0"><option value="normalize" selected>Normalisoi äänenvoimakkuus</option><option value="maximize">Maksimoi (0 dBFS)</option><option value="raw">Alkuperäinen taso</option></select></label>
       <label class="filename-field">Tiedoston nimi<input id="filename" type="text" inputmode="text" autocomplete="off" maxlength="80" aria-describedby="filenameHint"><small id="filenameHint">.wav lisätään automaattisesti</small></label>
       <button id="downloadBtn" class="primary">Lataa IR-tiedosto</button>
       <button id="againBtn" class="secondary">Tee uusi mittaus</button>
@@ -110,7 +110,7 @@
     <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.4</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=150"></script>
+  <script src="app.js?v=151"></script>
   <script>
     if (['jounilappi.hopto.org', 'jolappi.github.io'].includes(location.hostname)) {
       const counter = document.createElement('script');
