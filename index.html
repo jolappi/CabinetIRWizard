@@ -71,7 +71,8 @@
       <div class="card meter-card">
         <div class="meter-head"><div><p class="eyebrow">LIVE ANALYZER</p><h3 id="measureTitle">Odottamassa</h3></div><strong id="timer">00:30</strong></div>
         <canvas id="spectrum" width="900" height="420" aria-label="Mitattu taajuusvaste"></canvas>
-        <div class="freq-labels"><span>40 Hz</span><span>100</span><span>1k</span><span>10k</span><span>16k</span></div>
+        <!-- Label positions follow the spectrum's log scale from 40 Hz to 16 kHz. -->
+        <div class="freq-labels"><span>40 Hz</span><span style="left:15.3%">100</span><span style="left:53.7%">1k</span><span style="left:92.2%">10k</span></div>
         <div class="level"><span>Mikrofonitaso</span><div><i id="levelBar"></i></div><output id="levelText">–∞ dB</output></div>
         <div id="clipWarning" class="clip-warning" role="alert" hidden><b>!</b><span id="clipWarningText">Mikrofoni yliohjautuu. Pienennä kohinan äänenvoimakkuutta tai siirrä puhelinta kauemmas kaiuttimesta.</span></div>
       </div>
@@ -109,7 +110,7 @@
     <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.4</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=141"></script>
+  <script src="app.js?v=142"></script>
   <script>
     if (['jounilappi.hopto.org', 'jolappi.github.io'].includes(location.hostname)) {
       const counter = document.createElement('script');
