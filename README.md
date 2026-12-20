@@ -11,3 +11,5 @@ The app runs fully in the browser. Audio is processed locally and is not uploade
 For iPhone measurements, use a second device to play pink noise over Bluetooth while the iPhone records the cabinet.
 
 To play the noise from a DAW or another player through the amp and cabinet, download the 60-second `pinknoise.wav` from the app (mono, 48 kHz, about -20 dBFS RMS).
+
+After a measurement the result shows an estimated resonance frequency: the highest peak of the measured response between 50 and 250 Hz. It shows – when the response has no peak in that range. With the phone 2–5 cm from the cone it is close to the speaker's resonance in the cabinet. Through a solid-state power amp the peak sits at or somewhat above the actual resonance; a tube amp shows it more clearly. Treat it as an estimate.
