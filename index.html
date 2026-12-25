@@ -87,14 +87,17 @@
     <section id="export" class="view">
       <div id="resultClipWarning" class="clip-warning" role="alert" hidden><b>!</b><span id="resultClipWarningText">Mittaus yliohjautui. Tee uusi mittaus pienemmällä äänenvoimakkuudella tai kauempana kaiuttimesta.</span></div>
       <div class="card result-card">
-        <p id="resultStatus" class="eyebrow accent">IR VALMIS · TASO NORMALISOITU</p><h3>Minimum-phase cabinet IR</h3>
+        <p id="resultStatus" class="eyebrow accent">IR VALMIS · TASO NORMALISOITU</p><h3 id="resultTitle" style="overflow-wrap:anywhere">Minimum-phase cabinet IR</h3>
         <canvas id="impulse" width="900" height="260" aria-label="Impulssivaste"></canvas>
         <dl><div><dt>Pituus</dt><dd id="resultLength">2048 samples</dd></div><div><dt>Kesto</dt><dd id="resultMs">42.7 ms</dd></div><div><dt>Formaatti</dt><dd>Mono · 24-bit WAV</dd></div><div><dt>Resonanssi</dt><dd id="resultResonance">–</dd></div></dl>
       </div>
+      <input id="irFile" type="file" accept="audio/*,.wav" hidden>
+      <button id="loadIrBtn" class="secondary">Avaa oma IR muokattavaksi</button>
       <label class="filename-field">
-        <span id="toneLabel">Mikrofonin sävy · kokeellinen</span>
+        <span id="toneLabel">Sävymuokkaus · kokeellinen</span>
         <select id="tone" aria-describedby="toneHelp" style="width:100%;min-width:0">
-          <option value="">Ei lisäsävyä</option>
+          <option value="">Ei muokkausta</option>
+          <option value="V-EQ">Mesa Boogie V-EQ</option>
           <option value="SM57">Shure SM57</option>
           <option value="RB100">t.bone RB 100</option>
           <option value="MD421">Sennheiser MD 421 II</option>
@@ -103,7 +106,7 @@
         <span id="toneHelp" style="line-height:1.5"></span>
       </label>
       <label class="filename-field"><span id="exportLevelLabel">Taso tallennettaessa</span><select id="exportLevel" style="width:100%;min-width:0"><option value="normalize" selected>Normalisoi äänenvoimakkuus</option><option value="maximize">Maksimoi (0 dBFS)</option><option value="raw">Alkuperäinen taso</option></select></label>
-      <label class="filename-field">Tiedoston nimi<input id="filename" type="text" inputmode="text" autocomplete="off" maxlength="80" aria-describedby="filenameHint"><small id="filenameHint">.wav lisätään automaattisesti</small></label>
+      <label class="filename-field">Tiedoston nimi<input id="filename" type="text" inputmode="text" autocomplete="off" maxlength="80" aria-describedby="filenameHint"><small id="filenameHint"></small></label>
       <button id="downloadBtn" class="primary">Lataa IR-tiedosto</button>
       <button id="againBtn" class="secondary">Tee uusi mittaus</button>
     </section>
@@ -111,7 +114,7 @@
     <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.4</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=161"></script>
+  <script src="app.js?v=170"></script>
   <script>
     if (['jounilappi.hopto.org', 'jolappi.github.io'].includes(location.hostname)) {
       const counter = document.createElement('script');
