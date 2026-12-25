@@ -30,15 +30,16 @@ function renderLibrary(){const x=LIBRARY_TEXT[currentLang];$('#libraryTitle').te
 function updateVersion(){
   const fi=currentLang==='fi';
   $('#toneLabel').textContent=fi?'Sävymuokkaus · kokeellinen':'Tone alterations · experimental';
-  $('#tone').options[0].textContent=fi?'Ei muokkausta':'No alteration';
+  $('#tone').options[0].textContent=fi?'Ei mikrofonisävyä':'No microphone tone';
   $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vietävään tiedostoon. IR:n oma mikrofonisävy jää mukaan. V-EQ on Mesa Boogien graafisen EQ:n klassinen V: basso ja diskantti ylös, keskialue alas.':'Approximate EQ applied only to the exported file. The IR’s own microphone tone remains. V-EQ is the classic V of the Mesa Boogie graphic EQ: bass and treble up, mids down.';
-  $('#appVersion').textContent=fi?'Versio 0.17.0':'Version 0.17.0';
+  $('#appVersion').textContent=fi?'Versio 0.18.0':'Version 0.18.0';
 }
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
 const defaultName=()=>`cabinet-ir-${new Date().toISOString().slice(0,10)}`;
 const safeName=raw=>(raw.replace(/\.wav$/i,'').trim()||defaultName()).replace(/[^a-zA-Z0-9äöåÄÖÅ_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'cabinet-ir';
-const fileName=()=>safeName($('#filename').value)+($('#tone').value?'-'+$('#tone').value:'')+'.wav';
+const toneKeys=()=>[$('#tone').value,$('#toneVeq').checked?'V-EQ':''].filter(Boolean);
+const fileName=()=>[safeName($('#filename').value),...toneKeys()].join('-')+'.wav';
 function updateFileHint(){$('#filenameHint').textContent=`${t('savedAs')}: ${fileName()}`}
 $('#filename').value=defaultName();$('#filename').oninput=updateFileHint;
 duration.oninput=()=>{$('#durationOut').value=`${duration.value} s`;$('#timer').textContent=`00:${String(duration.value).padStart(2,'0')}`};
@@ -140,23 +141,26 @@ const tones={
 // Slider positions of the "Classic Boogie V-Curve" drawing in the Mesa Five-Band Graphic manual (bands 80, 240, 750, 2200, 6600 Hz, ±12 dB).
 const veqHz=[20,80,240,750,2200,6600,20000],veq=[2,7,4,-9,4,7,3];
 // The EQ is a minimum-phase filter convolved onto the IR, so an own IR keeps its phase.
-function voicedIR(base,key){
-  if(!key)return base.slice();
-  const [hz,db]=key==='V-EQ'?[veqHz,veq]:[toneHz,tones[key]],mag=new Float32Array(4097);
-  let j=1;
-  for(let i=0;i<mag.length;i++){
-    const f=Math.max(20,Math.min(20000,i*24000/4096));
-    while(f>hz[j])j++;
-    const mix=Math.log(f/hz[j-1])/Math.log(hz[j]/hz[j-1]);
-    mag[i]=10**((db[j-1]+mix*(db[j]-db[j-1]))/20);
+function voicedIR(base,keys){
+  if(!keys.length)return base.slice();
+  const mag=new Float32Array(4097).fill(1);
+  for(const key of keys){
+    const [hz,db]=key==='V-EQ'?[veqHz,veq]:[toneHz,tones[key]];
+    let j=1;
+    for(let i=0;i<mag.length;i++){
+      const f=Math.max(20,Math.min(20000,i*24000/4096));
+      while(f>hz[j])j++;
+      const mix=Math.log(f/hz[j-1])/Math.log(hz[j]/hz[j-1]);
+      mag[i]*=10**((db[j-1]+mix*(db[j]-db[j-1]))/20);
+    }
   }
   const eq=minimumPhase(mag,2048),ir=new Float32Array(base.length);
   for(let i=0;i<ir.length;i++){let sum=0;for(let k=Math.min(i,eq.length-1);k>=0;k--)sum+=eq[k]*base[i-k];ir[i]=sum}
   windowImpulse(ir);
   return ir;
 }
-$('#tone').onchange=()=>{updateFileHint();rebuildOutput()};
-function rebuildOutput(){if(!state.irBase)return;state.ir=voicedIR(state.irBase,$('#tone').value);const mode=$('#exportLevel').value;if(mode==='normalize')normalizeLevel(state.ir);else peakLevel(state.ir,mode==='maximize'?1:Math.min(1,peakOf(state.ir)));state.wav=wav24(state.ir,48000);$('#resultStatus').textContent=t('ir_'+mode);drawImpulse()}
+$('#tone').onchange=$('#toneVeq').onchange=()=>{updateFileHint();rebuildOutput()};
+function rebuildOutput(){if(!state.irBase)return;state.ir=voicedIR(state.irBase,toneKeys());const mode=$('#exportLevel').value;if(mode==='normalize')normalizeLevel(state.ir);else peakLevel(state.ir,mode==='maximize'?1:Math.min(1,peakOf(state.ir)));state.wav=wav24(state.ir,48000);$('#resultStatus').textContent=t('ir_'+mode);drawImpulse()}
 function wav24(samples,sr){const b=new ArrayBuffer(44+samples.length*3),v=new DataView(b),s=(o,x)=>[...x].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');v.setUint32(4,36+samples.length*3,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*3,true);v.setUint16(32,3,true);v.setUint16(34,24,true);s(36,'data');v.setUint32(40,samples.length*3,true);samples.forEach((x,i)=>{let q=Math.round(Math.max(-1,Math.min(1,x))*8388607);if(q<0)q+=16777216;v.setUint8(44+i*3,q&255);v.setUint8(45+i*3,(q>>8)&255);v.setUint8(46+i*3,(q>>16)&255)});return new Blob([b],{type:'audio/wav'})}
 function canvasBase(c){const x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle='#293029';x.lineWidth=1;for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,h*i/6);x.lineTo(w,h*i/6);x.stroke()}return[x,w,h]}
 function drawSpectrum(a){const [x,w,h]=canvasBase($('#spectrum'));x.beginPath();for(let p=0;p<w;p++){const f=40*(16000/40)**(p/w),i=Math.min(a.length-1,Math.round(f*state.analyser.fftSize/state.ctx.sampleRate)),db=a[i],y=h-Math.max(0,Math.min(h,(db+90)/90*h));p?x.lineTo(p,y):x.moveTo(p,y)}x.strokeStyle='#d6ff37';x.lineWidth=3;x.stroke()}
