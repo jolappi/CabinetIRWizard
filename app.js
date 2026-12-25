@@ -32,7 +32,7 @@ function updateVersion(){
   $('#toneLabel').textContent=fi?'Mikrofonin sävy · kokeellinen':'Microphone tone · experimental';
   $('#tone').options[0].textContent=fi?'Ei lisäsävyä':'No added tone';
   $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vientiin. Mittausmikrofonin oma sävy jää mukaan.':'Approximate EQ applied only on export. The recording microphone’s own tone remains.';
-  $('#appVersion').textContent=fi?'Versio 0.16.0':'Version 0.16.0';
+  $('#appVersion').textContent=fi?'Versio 0.16.1':'Version 0.16.1';
 }
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
@@ -85,6 +85,7 @@ async function startMeasure(){
   $('#measureBtn').hidden=true;$('#stopBtn').hidden=false;$('#measureTitle').textContent=t('measuring');$('#statusPill').textContent='LIVE';$('#statusPill').classList.add('live');tick();
 }
 $('#measureBtn').onclick=startMeasure;$('#stopBtn').onclick=finish;
+$('#externalNoise').checked=localStorage.getItem('cabIrExternalNoise')==='1';$('#externalNoise').onchange=e=>localStorage.setItem('cabIrExternalNoise',e.target.checked?'1':'0');
 function tick(){
   const arr=new Float32Array(state.analyser.frequencyBinCount);state.analyser.getFloatFrequencyData(arr);for(let i=0;i<arr.length;i++)if(Number.isFinite(arr[i]))state.sum[i]+=10**(arr[i]/20);state.frames++;
   const td=new Float32Array(state.analyser.fftSize);state.analyser.getFloatTimeDomainData(td);let ss=0,peak=0,clipped=0;for(const x of td){ss+=x*x;const ax=Math.abs(x);peak=Math.max(peak,ax);if(ax>=.985)clipped++}const db=20*Math.log10(Math.sqrt(ss/td.length)+1e-8),isClipping=peak>=.97||clipped>td.length*.0005;if(isClipping){state.clipDetected=true;state.clipHold=45;if(!state.clipNotified){state.clipNotified=true;toast(CLIP_TEXT[currentLang].toast)}}else state.clipHold=Math.max(0,state.clipHold-1);$('#clipWarning').hidden=state.clipHold===0;$('#levelBar').style.background=state.clipHold?'#ff7448':'';$('#levelBar').style.width=`${Math.max(0,Math.min(100,(db+60)*1.8))}%`;$('#levelText').value=`${db.toFixed(1)} dB`;
