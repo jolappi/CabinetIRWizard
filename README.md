@@ -16,4 +16,6 @@ After a measurement the result shows an estimated resonance frequency: the highe
 
 Tone alterations in the Export step add an approximate EQ to the saved file: the tone of a common microphone, the Mesa Boogie V-EQ (the classic V-curve of the five-band graphic EQ), or both. **Open your own IR to modify** loads an existing IR instead of a measurement; the first channel is used and the file is saved as mono 48 kHz. The alterations are added to the file name, for example `my-cab-SM57-V-EQ.wav`.
 
+**Blend a second IR** mixes another IR into the measured or opened one. The start, polarity and loudness of the second IR are matched to the first, and the first IR sets the length. The share of the second IR is added to the file name, for example `my-cab-mix50-other-cab.wav`.
+
 Level when saving: Normalize loudness scales every IR to the same energy, so IRs of different cabinets play equally loud (the peak stays at or below -0.9 dBFS). Maximize sets the peak to 0 dBFS. Original level keeps the level of the IR and only lowers it if the peak would exceed 0 dBFS; an unaltered measurement peaks at about -0.7 dBFS.
