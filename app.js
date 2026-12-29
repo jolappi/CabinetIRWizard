@@ -32,7 +32,7 @@ function updateVersion(){
   $('#toneLabel').textContent=fi?'Sävymuokkaus · kokeellinen':'Tone alterations · experimental';
   $('#tone').options[0].textContent=fi?'Ei mikrofonisävyä':'No microphone tone';
   $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vietävään tiedostoon. IR:n oma mikrofonisävy jää mukaan. V-EQ on Mesa Boogien graafisen EQ:n klassinen V: basso ja diskantti ylös, keskialue alas.':'Approximate EQ applied only to the exported file. The IR’s own microphone tone remains. V-EQ is the classic V of the Mesa Boogie graphic EQ: bass and treble up, mids down.';
-  $('#appVersion').textContent=fi?'Versio 0.19.0':'Version 0.19.0';
+  $('#appVersion').textContent=fi?'Versio 0.19.1':'Version 0.19.1';
 }
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
@@ -132,9 +132,11 @@ function taperBand(a,sr,n,lo,hi){for(let i=0;i<a.length;i++){const f=i*sr/n;let 
 function fft(re,im,inverse=false){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}for(let len=2;len<=n;len<<=1){const ang=(inverse?2:-2)*Math.PI/len,wlr=Math.cos(ang),wli=Math.sin(ang);for(let i=0;i<n;i+=len){let wr=1,wi=0;for(let j=0;j<len/2;j++){const u=i+j,v=u+len/2,tr=re[v]*wr-im[v]*wi,ti=re[v]*wi+im[v]*wr;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;[wr,wi]=[wr*wlr-wi*wli,wr*wli+wi*wlr]}}}if(inverse)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
 function minimumPhase(mag,outN){let n=1;while(n<Math.max(outN*2,(mag.length-1)*2))n<<=1;const re=new Float64Array(n),im=new Float64Array(n);for(let k=0;k<=n/2;k++){const idx=Math.min(mag.length-1,Math.round(k*(mag.length-1)/(n/2)));re[k]=Math.log(Math.max(1e-9,mag[idx]));if(k>0&&k<n/2)re[n-k]=re[k]}fft(re,im,true);for(let i=1;i<n/2;i++)re[i]*=2;for(let i=n/2+1;i<n;i++)re[i]=0;im.fill(0);fft(re,im);for(let i=0;i<n;i++){const e=Math.exp(re[i]);re[i]=e*Math.cos(im[i]);im[i]=e*Math.sin(im[i])}fft(re,im,true);return Float32Array.from(re.slice(0,outN))}
 function windowImpulse(a){for(let i=0;i<a.length;i++){const fade=i>a.length*.82?.5*(1+Math.cos(Math.PI*(i-a.length*.82)/(a.length*.18))):1;a[i]*=fade}}
-// Loudness normalization: scale every IR to the same energy (L2 norm 0.9), so different IRs play equally loud.
-// The peak can never exceed the L2 norm, so the file stays at or below -0.9 dBFS without a separate peak check.
-function normalizeLevel(a){let energy=0;for(const x of a)energy+=x*x;const scale=.9/(Math.sqrt(energy)||1);for(let i=0;i<a.length;i++)a[i]*=scale}
+// Loudness normalization: scale every IR so that pink noise (80 Hz-16 kHz) played through it has the same power.
+// Pink noise is close to a guitar signal, so different IRs play about equally loud. Target 29 is as loud as the most
+// limited IR of the reference collection goes without clipping; an IR that would still exceed 0 dBFS stops there.
+function pinkPower(a){let n=4096;while(n<a.length*2)n*=2;const re=new Float64Array(n),im=new Float64Array(n);re.set(a);fft(re,im);let sum=0;for(let k=Math.ceil(80*n/48000);k<=16000*n/48000;k++)sum+=(re[k]**2+im[k]**2)/k;return sum}
+function normalizeLevel(a){const scale=Math.min(Math.sqrt(29/(pinkPower(a)||1)),1/(peakOf(a)||1));for(let i=0;i<a.length;i++)a[i]*=scale}
 function peakOf(a){let peak=0;for(const x of a)peak=Math.max(peak,Math.abs(x));return peak}
 function peakLevel(a,target){const scale=target/(peakOf(a)||1);for(let i=0;i<a.length;i++)a[i]*=scale}
 // Illustrative voicings in dB, not calibration data. Interpolate on a log-frequency axis.

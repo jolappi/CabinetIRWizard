@@ -18,4 +18,4 @@ Tone alterations in the Export step add an approximate EQ to the saved file: the
 
 **Blend a second IR** mixes another IR into the measured or opened one. The start, polarity and loudness of the second IR are matched to the first, and the first IR sets the length. The share of the second IR is added to the file name, for example `my-cab-mix50-other-cab.wav`.
 
-Level when saving: Normalize loudness scales every IR to the same energy, so IRs of different cabinets play equally loud (the peak stays at or below -0.9 dBFS). Maximize sets the peak to 0 dBFS. Original level keeps the level of the IR and only lowers it if the peak would exceed 0 dBFS; an unaltered measurement peaks at about -0.7 dBFS.
+Level when saving: Normalize loudness scales every IR so that pink noise (80 Hz-16 kHz) played through it has the same power, so IRs of different cabinets play about equally loud with a guitar. The peak differs from IR to IR and never exceeds 0 dBFS. Maximize sets the peak to 0 dBFS. Original level keeps the level of the IR and only lowers it if the peak would exceed 0 dBFS; an unaltered measurement peaks at about -0.7 dBFS.
