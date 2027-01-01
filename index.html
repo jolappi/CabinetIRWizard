@@ -111,12 +111,13 @@
       <label class="filename-field">Tiedoston nimi<input id="filename" type="text" inputmode="text" autocomplete="off" maxlength="80" aria-describedby="filenameHint"><small id="filenameHint"></small></label>
       <button id="downloadBtn" class="primary">Lataa IR-tiedosto</button>
       <button id="againBtn" class="secondary">Tee uusi mittaus</button>
+      <button id="restartBtn" class="secondary">Aloita alusta</button>
     </section>
 
     <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.4</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=202"></script>
+  <script src="app.js?v=210"></script>
   <script>
     if (['jounilappi.hopto.org', 'jolappi.github.io'].includes(location.hostname)) {
       const counter = document.createElement('script');
