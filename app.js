@@ -44,17 +44,18 @@ function updateVersion(){
   $('#toneLabel').textContent=fi?'Sävymuokkaus · kokeellinen':'Tone alterations · experimental';
   $('#tone').options[0].textContent=fi?'Ei mikrofonisävyä':'No microphone tone';
   $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vietävään tiedostoon. IR:n oma mikrofonisävy jää mukaan. V-EQ on Mesa Boogien graafisen EQ:n klassinen V: basso ja diskantti ylös, keskialue alas.':'Approximate EQ applied only to the exported file. The IR’s own microphone tone remains. V-EQ is the classic V of the Mesa Boogie graphic EQ: bass and treble up, mids down.';
-  $('#appVersion').textContent=fi?'Versio 0.21.0':'Version 0.21.0';
+  $('#appVersion').textContent=fi?'Versio 0.21.1':'Version 0.21.1';
 }
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
-const defaultName=()=>`cabinet-ir-${new Date().toISOString().slice(0,10)}`;
-const safeName=raw=>(raw.replace(/\.wav$/i,'').trim()||defaultName()).replace(/[^a-zA-Z0-9äöåÄÖÅ_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'cabinet-ir';
+// Local date and time, for example cabinet-ir-2027-01-01-14-32-05 (the sv locale writes dates this way), so each measurement gets its own name.
+const defaultName=()=>`cabinet-ir-${new Date().toLocaleString('sv').replace(/\D+/g,'-')}`;
+const safeName=raw=>(raw.replace(/\.wav$/i,'').trim()||state.autoName).replace(/[^a-zA-Z0-9äöåÄÖÅ_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'cabinet-ir';
 const toneKeys=()=>[$('#tone').value,$('#toneVeq').checked?'V-EQ':''].filter(Boolean);
 const mixShare=()=>state.mixIr?Number($('#mix').value):0;
 const fileName=()=>[safeName($('#filename').value),...(mixShare()?[`mix${mixShare()}`,safeName($('#mixName').textContent)]:[]),...toneKeys()].join('-')+'.wav';
 function updateFileHint(){$('#filenameHint').textContent=`${t('savedAs')}: ${fileName()}`}
-$('#filename').value=defaultName();$('#filename').oninput=updateFileHint;
+state.autoName=$('#filename').value=defaultName();$('#filename').oninput=updateFileHint;
 duration.oninput=()=>{$('#durationOut').value=`${duration.value} s`;$('#timer').textContent=`00:${String(duration.value).padStart(2,'0')}`};
 gain.oninput=()=>$('#gainOut').textContent=`${Math.round(gain.value*100)} %`;
 $('#band').onchange=()=>{if($('#band').value==='20,16000')toast(BAND_TEXT[currentLang].warning)};
@@ -113,13 +114,13 @@ function finish(){
   cancelAnimationFrame(state.raf);stopNoise();if(!state.frames)return;
   const mag=Float64Array.from(state.sum,x=>x/state.frames);compensatePinkNoise(mag,state.ctx.sampleRate,state.analyser.fftSize);const view=mag.slice();smoothFractionalOctave(view,state.ctx.sampleRate,state.analyser.fftSize,6);const res=estimateResonance(view,state.ctx.sampleRate,state.analyser.fftSize);drawMeasured(view,res);compensateLowShelf(mag,state.ctx.sampleRate,state.analyser.fftSize,Number($('#lowBoost').value));const oct=Number($('#smoothing').value);smoothFractionalOctave(mag,state.ctx.sampleRate,state.analyser.fftSize,oct);
   const [lo,hi]=$('#band').value.split(',').map(Number);taperBand(mag,state.ctx.sampleRate,state.analyser.fftSize,lo,hi);const n=Number($('#irLength').value);const ir=minimumPhase(mag,n);windowImpulse(ir);peakLevel(ir,.92);
-  if($('#filename').value===state.loadedName){$('#filename').value=defaultName()}
+  if(['',state.autoName].includes($('#filename').value.trim()))state.autoName=$('#filename').value=defaultName();
   showResult(ir,'Minimum-phase cabinet IR',res,state.clipDetected);$('#measureBtn').hidden=false;$('#stopBtn').hidden=true;$('#measureTitle').textContent=t('ready');$('#statusPill').classList.remove('live');$('#statusPill').textContent=t('irReady');show('export');
 }
 function showResult(ir,title,res,clipped){state.irBase=ir;state.mixIr=null;$('#mixField').hidden=true;$('#mixBtn').hidden=false;$('#resultTitle').textContent=title;$('#resultLength').textContent=`${ir.length} samples`;$('#resultMs').textContent=`${(ir.length/48).toFixed(1)} ms`;$('#resultResonance').textContent=res?`≈ ${res} Hz`:'–';$('#resultClipWarning').hidden=!clipped;rebuildOutput()}
 // Own IR: resampled to 48 kHz by the browser, first channel only. Longer files are not cabinet IRs.
 async function decodeIR(file){const audio=await new OfflineAudioContext(1,1,48000).decodeAudioData(await file.arrayBuffer());if(audio.duration>5)throw new Error('IR longer than 5 s');return audio.getChannelData(0).slice()}
-async function loadIR(file){const ir=await decodeIR(file);state.loadedName=$('#filename').value=safeName(file.name);showResult(ir,file.name,0,false)}
+async function loadIR(file){const ir=await decodeIR(file);state.autoName=$('#filename').value=safeName(file.name);showResult(ir,file.name,0,false)}
 async function loadMix(file){const ir=await decodeIR(file);state.mixIr=alignTo(state.irBase,ir);$('#mixName').textContent=file.name;$('#mix').value=50;$('#mixField').hidden=false;rebuildOutput()}
 // Second IR for the blend: its start is moved to the start of the first IR (first sample above 10 % of the peak), so a time difference
 // does not cancel frequencies. Polarity and energy are matched to the first IR, which also sets the length.
