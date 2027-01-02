@@ -44,7 +44,7 @@ function updateVersion(){
   $('#toneLabel').textContent=fi?'Sävymuokkaus · kokeellinen':'Tone alterations · experimental';
   $('#tone').options[0].textContent=fi?'Ei mikrofonisävyä':'No microphone tone';
   $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vietävään tiedostoon. IR:n oma mikrofonisävy jää mukaan. V-EQ on Mesa Boogien graafisen EQ:n klassinen V: basso ja diskantti ylös, keskialue alas.':'Approximate EQ applied only to the exported file. The IR’s own microphone tone remains. V-EQ is the classic V of the Mesa Boogie graphic EQ: bass and treble up, mids down.';
-  $('#appVersion').textContent=fi?'Versio 0.21.1':'Version 0.21.1';
+  $('#appVersion').textContent=fi?'Versio 0.22.0':'Version 0.22.0';
 }
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
@@ -56,6 +56,15 @@ const mixShare=()=>state.mixIr?Number($('#mix').value):0;
 const fileName=()=>[safeName($('#filename').value),...(mixShare()?[`mix${mixShare()}`,safeName($('#mixName').textContent)]:[]),...toneKeys()].join('-')+'.wav';
 function updateFileHint(){$('#filenameHint').textContent=`${t('savedAs')}: ${fileName()}`}
 state.autoName=$('#filename').value=defaultName();$('#filename').oninput=updateFileHint;
+// Each new measurement gets its own file name: the default name is renewed, and a name typed by the user gets a running
+// number (v30, v30-2, v30-3). The first measurement keeps a name typed before it.
+function nextName(){
+  const f=$('#filename'),name=f.value.trim();
+  if(!name||name===state.autoName){state.autoName=f.value=defaultName();return}
+  if(!state.irBase)return;
+  if(name!==state.numberedName){state.ownName=name.replace(/\.wav$/i,'');state.take=1}
+  f.value=state.numberedName=`${state.ownName}-${++state.take}`;
+}
 duration.oninput=()=>{$('#durationOut').value=`${duration.value} s`;$('#timer').textContent=`00:${String(duration.value).padStart(2,'0')}`};
 gain.oninput=()=>$('#gainOut').textContent=`${Math.round(gain.value*100)} %`;
 $('#band').onchange=()=>{if($('#band').value==='20,16000')toast(BAND_TEXT[currentLang].warning)};
@@ -114,7 +123,7 @@ function finish(){
   cancelAnimationFrame(state.raf);stopNoise();if(!state.frames)return;
   const mag=Float64Array.from(state.sum,x=>x/state.frames);compensatePinkNoise(mag,state.ctx.sampleRate,state.analyser.fftSize);const view=mag.slice();smoothFractionalOctave(view,state.ctx.sampleRate,state.analyser.fftSize,6);const res=estimateResonance(view,state.ctx.sampleRate,state.analyser.fftSize);drawMeasured(view,res);compensateLowShelf(mag,state.ctx.sampleRate,state.analyser.fftSize,Number($('#lowBoost').value));const oct=Number($('#smoothing').value);smoothFractionalOctave(mag,state.ctx.sampleRate,state.analyser.fftSize,oct);
   const [lo,hi]=$('#band').value.split(',').map(Number);taperBand(mag,state.ctx.sampleRate,state.analyser.fftSize,lo,hi);const n=Number($('#irLength').value);const ir=minimumPhase(mag,n);windowImpulse(ir);peakLevel(ir,.92);
-  if(['',state.autoName].includes($('#filename').value.trim()))state.autoName=$('#filename').value=defaultName();
+  nextName();
   showResult(ir,'Minimum-phase cabinet IR',res,state.clipDetected);$('#measureBtn').hidden=false;$('#stopBtn').hidden=true;$('#measureTitle').textContent=t('ready');$('#statusPill').classList.remove('live');$('#statusPill').textContent=t('irReady');show('export');
 }
 function showResult(ir,title,res,clipped){state.irBase=ir;state.mixIr=null;$('#mixField').hidden=true;$('#mixBtn').hidden=false;$('#resultTitle').textContent=title;$('#resultLength').textContent=`${ir.length} samples`;$('#resultMs').textContent=`${(ir.length/48).toFixed(1)} ms`;$('#resultResonance').textContent=res?`≈ ${res} Hz`:'–';$('#resultClipWarning').hidden=!clipped;rebuildOutput()}
