@@ -96,7 +96,8 @@
       <button id="loadIrBtn" class="secondary">Avaa oma IR muokattavaksi</button>
       <button id="mixBtn" class="secondary" hidden>Sekoita toinen IR</button>
       <div id="mixField" class="filename-field" hidden><span id="mixLabel">Toisen IR:n osuus</span><output id="mixOut">50 %</output><input id="mix" type="range" min="0" max="100" step="5" value="50" aria-labelledby="mixLabel" style="background:#3b403b"><small id="mixName" style="overflow-wrap:anywhere"></small>
-        <span id="mixLevelLabel">IR:ien tasot ennen sekoitusta</span><select id="mixLevel" aria-labelledby="mixLevelLabel" style="width:100%;min-width:0"><option value="equal" selected>Tasaa molemmat yhtä koviksi</option><option value="raw">Sellaisenaan</option></select></div>
+        <span id="mixLevelLabel">IR:ien tasot ennen sekoitusta</span><select id="mixLevel" aria-labelledby="mixLevelLabel" style="width:100%;min-width:0"><option value="equal" selected>Tasaa molemmat yhtä koviksi</option><option value="raw">Sellaisenaan</option></select>
+        <button id="mixDoneBtn" class="secondary">Yhdistä</button></div>
       <div class="filename-field">
         <span id="toneLabel">Sävymuokkaus · kokeellinen</span>
         <select id="tone" aria-labelledby="toneLabel" aria-describedby="toneHelp" style="width:100%;min-width:0">
@@ -119,7 +120,7 @@
     <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.4</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=230"></script>
+  <script src="app.js?v=240"></script>
   <script>
     if (['jounilappi.hopto.org', 'jolappi.github.io'].includes(location.hostname)) {
       const counter = document.createElement('script');
