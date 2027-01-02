@@ -44,7 +44,7 @@ function updateVersion(){
   $('#toneLabel').textContent=fi?'Sävymuokkaus · kokeellinen':'Tone alterations · experimental';
   $('#tone').options[0].textContent=fi?'Ei mikrofonisävyä':'No microphone tone';
   $('#toneHelp').textContent=fi?'Suuntaa-antava EQ lisätään vain vietävään tiedostoon. IR:n oma mikrofonisävy jää mukaan. V-EQ on Mesa Boogien graafisen EQ:n klassinen V: basso ja diskantti ylös, keskialue alas.':'Approximate EQ applied only to the exported file. The IR’s own microphone tone remains. V-EQ is the classic V of the Mesa Boogie graphic EQ: bass and treble up, mids down.';
-  $('#appVersion').textContent=fi?'Versio 0.22.0':'Version 0.22.0';
+  $('#appVersion').textContent=fi?'Versio 0.22.1':'Version 0.22.1';
 }
 $('#langFi').onclick=()=>{applyLanguage('fi');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};$('#langEn').onclick=()=>{applyLanguage('en');updateClipText();updateLevelCheckText();updateBandText();updateGuideText();updateConnectionText();renderLibrary();updateVersion()};
 const duration=$('#duration'), gain=$('#outputGain');
@@ -57,11 +57,11 @@ const fileName=()=>[safeName($('#filename').value),...(mixShare()?[`mix${mixShar
 function updateFileHint(){$('#filenameHint').textContent=`${t('savedAs')}: ${fileName()}`}
 state.autoName=$('#filename').value=defaultName();$('#filename').oninput=updateFileHint;
 // Each new measurement gets its own file name: the default name is renewed, and a name typed by the user gets a running
-// number (v30, v30-2, v30-3). The first measurement keeps a name typed before it.
+// number (v30, v30-2, v30-3) once a file has been saved with it.
 function nextName(){
   const f=$('#filename'),name=f.value.trim();
   if(!name||name===state.autoName){state.autoName=f.value=defaultName();return}
-  if(!state.irBase)return;
+  if(name!==state.savedName)return;
   if(name!==state.numberedName){state.ownName=name.replace(/\.wav$/i,'');state.take=1}
   f.value=state.numberedName=`${state.ownName}-${++state.take}`;
 }
@@ -199,7 +199,7 @@ function drawSpectrum(a){const [x,w,h]=canvasBase($('#spectrum'));x.beginPath();
 function drawMeasured(a,res){drawSpectrum(Float32Array.from(a,v=>20*Math.log10(v+1e-9)));if(!res)return;const c=$('#spectrum'),x=c.getContext('2d'),p=c.width*Math.log(res/40)/Math.log(16000/40);x.strokeStyle=x.fillStyle='#ff7448';x.lineWidth=2;x.setLineDash([8,8]);x.beginPath();x.moveTo(p,0);x.lineTo(p,c.height);x.stroke();x.setLineDash([]);x.font='700 30px ui-monospace,monospace';x.fillText(`≈ ${res} Hz`,p+10,38)}
 function drawIdle(){const n=2048,a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=-70+8*Math.sin(i/50);drawSpectrum(a)}
 function drawImpulse(){const [x,w,h]=canvasBase($('#impulse'));x.beginPath();for(let p=0;p<w;p++){const i=Math.min(state.ir.length-1,Math.floor(p/w*state.ir.length)),y=h/2-state.ir[i]*h*.44;p?x.lineTo(p,y):x.moveTo(p,y)}x.strokeStyle='#ff7448';x.lineWidth=2;x.stroke()}
-$('#downloadBtn').onclick=()=>{if(!state.wav)return;const a=document.createElement('a');a.href=URL.createObjectURL(state.wav);a.download=fileName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#downloadBtn').onclick=()=>{if(!state.wav)return;const a=document.createElement('a');a.href=URL.createObjectURL(state.wav);a.download=fileName();a.click();state.savedName=$('#filename').value.trim();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#againBtn').onclick=()=>{duration.oninput();prepare()};
 $('#restartBtn').onclick=()=>{show('setup');scrollTo(0,0)};
 $('#exportLevel').onchange=rebuildOutput;
