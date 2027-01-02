@@ -67,6 +67,7 @@
       <button id="noiseTestBtn" class="secondary">Toista pink noisea</button>
       <button id="noiseDownloadBtn" class="secondary noise-download">Lataa pinknoise.wav</button>
       <button id="prepareBtn" class="primary">Valmistele mittaus</button>
+      <button id="toBlendBtn" class="secondary">Muokkaa tai sekoita valmiita IR:iä</button>
     </section>
 
     <section id="measure" class="view">
@@ -88,14 +89,14 @@
 
     <section id="export" class="view">
       <div id="resultClipWarning" class="clip-warning" role="alert" hidden><b>!</b><span id="resultClipWarningText">Mittaus yliohjautui. Tee uusi mittaus pienemmällä äänenvoimakkuudella tai kauempana kaiuttimesta.</span></div>
-      <div class="card result-card">
+      <div class="card result-card" hidden>
         <p id="resultStatus" class="eyebrow accent">IR VALMIS · TASO NORMALISOITU</p><h3 id="resultTitle" style="overflow-wrap:anywhere">Minimum-phase cabinet IR</h3>
         <canvas id="impulse" width="900" height="260" aria-label="Impulssivaste"></canvas>
         <dl><div><dt>Pituus</dt><dd id="resultLength">2048 samples</dd></div><div><dt>Kesto</dt><dd id="resultMs">42.7 ms</dd></div><div><dt>Formaatti</dt><dd>Mono · 24-bit WAV</dd></div><div><dt>Resonanssi</dt><dd id="resultResonance">–</dd></div></dl>
       </div>
       <input id="irFile" type="file" accept="audio/*,.wav" hidden>
       <button id="loadIrBtn" class="secondary">Avaa oma IR muokattavaksi</button>
-      <button id="mixBtn" class="secondary" hidden>Lisää IR:iä sekoitukseen</button>
+      <button id="mixBtn" class="secondary">Lisää IR:iä sekoitukseen</button>
       <template id="mixRow"><div class="mix-row"><span></span><output></output><button type="button">×</button><input type="range" min="0" max="100" step="5"></div></template>
       <div id="mixField" class="filename-field" hidden><span id="mixLabel">IR:ien osuudet</span><div id="mixList"></div>
         <span id="mixLevelLabel">IR:ien tasot ennen sekoitusta</span><select id="mixLevel" aria-labelledby="mixLevelLabel" style="width:100%;min-width:0"><option value="equal" selected>Tasaa kaikki yhtä koviksi</option><option value="raw">Sellaisenaan</option></select></div>
@@ -121,7 +122,7 @@
     <footer><span>Kaikki ääni käsitellään tässä laitteessa.</span><span>Ei tallennusta palvelimelle.</span><span id="appVersion">Versio 0.12.4</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=250"></script>
+  <script src="app.js?v=260"></script>
   <script>
     if (['jounilappi.hopto.org', 'jolappi.github.io'].includes(location.hostname)) {
       const counter = document.createElement('script');
